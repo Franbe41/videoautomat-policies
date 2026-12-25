@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>videoautomat · Prueba</title>
+<style>
+:root{--bg:#fafaf9;--fg:#1c1917;--muted:#57534e;--line:#e7e5e4;--accent:#b91c1c;--card:#fff;--ok:#166534}
+@media (prefers-color-scheme:dark){:root{--bg:#161412;--fg:#f5f5f4;--muted:#a8a29e;--line:#2e2a27;--accent:#f87171;--card:#1f1c1a;--ok:#86efac}}
+*{box-sizing:border-box}
+body{margin:0;padding:2.5rem 1.25rem 4rem;background:var(--bg);color:var(--fg);font:1.0625rem/1.6 system-ui,sans-serif}
+main{max-width:36rem;margin:0 auto}
+h1{font-size:1.8rem;line-height:1.15;margin:0 0 .5rem}h2{font-size:1.1rem;margin:0 0 .5rem}
+p{margin:0 0 .75rem}.gris{color:var(--muted)}
+section{margin-top:1.5rem;padding:1.1rem;border:1px solid var(--line);border-radius:.75rem;background:var(--card)}
+button{font:inherit;font-weight:600;padding:.7rem 1.1rem;min-height:44px;border-radius:.5rem;border:1px solid var(--accent);background:var(--accent);color:var(--bg);cursor:pointer}
+button.suave{background:transparent;color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+input[type=file]{font:inherit;max-width:100%;margin-bottom:.75rem}
+progress{width:100%;height:.75rem;accent-color:var(--accent)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;margin:0}dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
+#veredicto{font-weight:700;margin-top:.9rem}.bien{color:var(--ok)}.mal{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>Prueba de subida a YouTube</h1>
+<p class="gris">Sube un video corto y oculto al canal que elijas, mira cómo lo dejó YouTube y lo borra. Nada queda guardado en esta página.</p>
+
+<section>
+<h2>1. Conectar el canal</h2>
+<p class="gris">Google va a avisar que la app no está verificada: «Configuración avanzada» y «Ir a videoautomat». Marcá todos los permisos.</p>
+<button id="conectar">Conectar con Google</button>
+<p id="canal" role="status"></p>
+</section>
+
+<section>
+<h2>2. Subir un video oculto</h2>
+<label for="archivo">Un video propio, de unos segundos:</label><br>
+<input id="archivo" type="file" accept="video/*" disabled><br>
+<button id="subir" disabled>Subir oculto</button>
+<p id="avance" role="status"></p>
+<progress id="barra" max="100" value="0" hidden></progress>
+</section>
+
+<section>
+<h2>3. Cómo quedó</h2>
+<dl id="estado"></dl>
+<p id="veredicto" role="status"></p>
+<button id="mirar" class="suave" disabled>Mirar de nuevo</button>
+</section>
+
+<section>
+<h2>4. Dejar todo limpio</h2>
+<button id="borrar" class="suave" disabled>Borrar el video</button>
+<button id="quitar" class="suave" disabled>Quitar el permiso</button>
+<p id="limpio" role="status"></p>
+</section>
+</main>
+<script>
+const ID_DE_CLIENTE = "246792005638-c3dbfrcoeiapp86jfts3fr443pkv47q3.apps.googleusercontent.com";
+const PERMISOS = ["youtube.upload", "youtube.readonly", "youtube.force-ssl", "yt-analytics.readonly"]
+  .map(p => "https://www.googleapis.com/auth/" + p);
+const API = "https://www.googleapis.com/youtube/v3/";
+const SUBIDA = "https://www.googleapis.com/upload/youtube/v3/videos";
+const $ = id => document.getElementById(id);
+let llave = null, video = null, vueltas = 0;
+
+function decir(id, texto, clase) { $(id).textContent = texto; $(id).className = clase || ""; }
+
+async function pedir(url, opciones = {}) {
+  const r = await fetch(url, {...opciones, headers: {Authorization: "Bearer " + llave, ...(opciones.headers || {})}});
+  if (r.ok) return r;
+  let motivo = "";
+  try { const e = (await r.json()).error; motivo = (e.errors?.[0]?.reason || "") + " " + (e.message || ""); } catch {}
+  throw new Error(r.status + " " + motivo.trim());
+}
+
+$("conectar").onclick = () => {
+  if (!window.google?.accounts?.oauth2) { decir("canal", "Google no terminó de cargar. Esperá unos segundos y probá de nuevo.", "mal"); return; }
+  google.accounts.oauth2.initTokenClient({
+    client_id: ID_DE_CLIENTE, scope: PERMISOS.join(" "), prompt: "select_account consent",
+    error_callback: e => decir("canal", "No se conectó: " + (e.type || "error"), "mal"),
+    callback: async t => {
+      if (t.error) { decir("canal", "No se conectó: " + t.error, "mal"); return; }
+      const faltan = PERMISOS.filter(p => !google.accounts.oauth2.hasGrantedAllScopes(t, p));
+      llave = t.access_token; $("quitar").disabled = false;
+      if (faltan.length) { decir("canal", "Faltó marcar: " + faltan.map(p => p.split("/").pop()).join(", ") + ". Conectá de nuevo y marcá todos.", "mal"); return; }
+      try {
+        const c = (await (await pedir(API + "channels?part=snippet&mine=true")).json()).items?.[0];
+        if (!c) { decir("canal", "Esa cuenta no tiene un canal de YouTube.", "mal"); return; }
+        decir("canal", "Conectado: " + c.snippet.title + " " + (c.snippet.customUrl || "") + " · " + c.id, "bien");
+        $("archivo").disabled = false;
+      } catch (e) { decir("canal", "No se pudo leer el canal: " + e.message, "mal"); }
+    }
+  }).requestAccessToken();
+};
+
+$("archivo").onchange = () => { $("subir").disabled = !$("archivo").files.length || !!video; };
+
+$("subir").onclick = async () => {
+  const f = $("archivo").files[0]; if (!f) return;
+  $("subir").disabled = true; $("barra").hidden = false; decir("avance", "Subiendo…");
+  try {
+    const r = await pedir(SUBIDA + "?uploadType=resumable&notifySubscribers=false&part=snippet,status,paidProductPlacementDetails", {
+      method: "POST",
+      headers: {"Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Type": f.type || "video/mp4"},
+      body: JSON.stringify({
+        snippet: {title: "videoautomat upload test", description: "Unlisted test. It will be deleted.", categoryId: "22"},
+        status: {privacyStatus: "unlisted", selfDeclaredMadeForKids: false, containsSyntheticMedia: false},
+        paidProductPlacementDetails: {hasPaidProductPlacement: true}
+      })
+    });
+    const adonde = r.headers.get("Location");
+    if (!adonde) throw new Error("Google no dio la dirección de la subida");
+    video = await new Promise((bien, mal) => {
+      const x = new XMLHttpRequest();
+      x.open("PUT", adonde); x.setRequestHeader("Content-Type", f.type || "video/mp4");
+      x.upload.onprogress = e => { if (e.lengthComputable) $("barra").value = 100 * e.loaded / e.total; };
+      x.onload = () => x.status < 300 ? bien(JSON.parse(x.responseText).id) : mal(new Error(x.status + " " + x.responseText.slice(0, 200)));
+      x.onerror = () => mal(new Error("se cortó la conexión"));
+      x.send(f);
+    });
+    decir("avance", "Subido.", "bien"); $("mirar").disabled = $("borrar").disabled = false; vueltas = 0; mirar();
+  } catch (e) { decir("avance", "No subió: " + e.message, "mal"); $("subir").disabled = false; }
+};
+
+function fila(nombre, valor) {
+  const t = document.createElement("dt"), d = document.createElement("dd");
+  t.textContent = nombre; d.textContent = valor; $("estado").append(t, d);
+}
+
+async function mirar() {
+  if (!video) return;
+  try {
+    const v = (await (await pedir(API + "videos?part=status,processingDetails,paidProductPlacementDetails&id=" + encodeURIComponent(video))).json()).items?.[0];
+    $("estado").replaceChildren();
+    if (!v) { decir("veredicto", "YouTube todavía no lo muestra. Se mira de nuevo en 15 segundos."); }
+    else {
+      const p = v.status.privacyStatus, listo = v.status.uploadStatus === "processed";
+      fila("Link", "https://youtu.be/" + video);
+      fila("Se pidió", "unlisted (oculto)"); fila("Quedó", p);
+      fila("Estado", v.status.uploadStatus + (v.status.rejectionReason ? " · " + v.status.rejectionReason : "") + (v.status.failureReason ? " · " + v.status.failureReason : ""));
+      fila("Promoción paga", v.paidProductPlacementDetails?.hasPaidProductPlacement ? "declarada" : "no quedó");
+      if (["rejected", "failed"].includes(v.status.uploadStatus)) { decir("veredicto", "YouTube no lo aceptó. Mandá una captura de esto.", "mal"); return; }
+      if (p !== "unlisted") { decir("veredicto", "Lo pasó a " + p + ". Mandá una captura de esto.", "mal"); return; }
+      if (listo) { decir("veredicto", "Anduvo: quedó oculto, como se pidió, y terminó de procesar.", "bien"); return; }
+      decir("veredicto", "Va bien: quedó oculto. Falta que termine de procesar.");
+    }
+  } catch (e) { decir("veredicto", "No se pudo mirar: " + e.message, "mal"); return; }
+  if (++vueltas < 40) setTimeout(mirar, 15000);
+}
+$("mirar").onclick = () => { vueltas = 39; mirar(); };
+
+$("borrar").onclick = async () => {
+  if (!video) return;
+  $("borrar").disabled = true;
+  try {
+    await pedir(API + "videos?id=" + encodeURIComponent(video), {method: "DELETE"});
+    video = null; $("mirar").disabled = true; $("subir").disabled = !$("archivo").files.length;
+    decir("limpio", "Video borrado.", "bien");
+  } catch (e) { decir("limpio", "No se borró: " + e.message + ". Se puede borrar desde YouTube Studio.", "mal"); $("borrar").disabled = false; }
+};
+
+$("quitar").onclick = () => {
+  if (video && $("limpio").textContent !== "Primero borrá el video. Si igual querés quitar el permiso, tocá de nuevo.") {
+    decir("limpio", "Primero borrá el video. Si igual querés quitar el permiso, tocá de nuevo.", "mal"); return;
+  }
+  google.accounts.oauth2.revoke(llave, () => {
+    llave = null; for (const b of ["archivo", "subir", "mirar", "borrar", "quitar"]) $(b).disabled = true;
+    decir("canal", ""); decir("limpio", "Permiso quitado. Ya podés cerrar la página.", "bien");
+  });
+};
+</script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</body>
+</html>
