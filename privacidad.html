@@ -1,11 +1,10 @@
-<!DOCTYPE html>
-<html lang="es">
+<!doctype html>
+<html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Política de privacidad — videoautomat</title>
-  <meta name="description" content="Política de privacidad de videoautomat: qué datos accede, qué no hace, cómo guarda las credenciales y cómo revocar el acceso.">
-  <style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>videoautomat · Privacy Policy</title>
+<style>
     :root {
       --bg: #fafaf9;
       --fg: #1c1917;
@@ -86,72 +85,67 @@
   </style>
 </head>
 <body>
-  <main>
-    <header class="reveal">
-      <a class="back" href="index.html">← videoautomat</a>
-      <h1>Política de privacidad</h1>
-      <p class="lead">videoautomat es una herramienta interna de uso personal para publicar contenido corto en canales propios de YouTube. La usa únicamente su operador.</p>
-      <p class="updated">Última actualización: 11 de septiembre de 2026</p>
-    </header>
+<main>
+<h1>Privacy Policy</h1>
+<p>videoautomat · Last updated: December 25, 2026</p>
+<p>videoautomat is an internal tool with two users, its operators. It uses the <strong>YouTube API Services</strong> to publish and
+measure videos on the YouTube channels that they own. It has no other users.</p>
 
-    <section class="reveal">
-      <h2>1. Qué datos accede</h2>
-      <p>videoautomat accede únicamente a las cuentas de YouTube del propio operador, mediante OAuth 2.0 de Google. El acceso se autoriza de forma explícita desde la pantalla de consentimiento de Google y se limita a estos tres permisos:</p>
-      <ul>
-        <li><strong>Subida</strong> — <code>https://www.googleapis.com/auth/youtube.upload</code><br>Publicar videos en los canales propios del operador.</li>
-        <li><strong>Lectura</strong> — <code>https://www.googleapis.com/auth/youtube.readonly</code><br>Confirmar que cada video subido terminó de procesarse y leer sus datos: estado de procesamiento, privacidad, fecha de publicación y contadores de vistas, me gusta y comentarios.</li>
-        <li><strong>Analítica</strong> — <code>https://www.googleapis.com/auth/yt-analytics.readonly</code><br>Leer, en modo solo lectura, la retención de audiencia de los videos publicados.</li>
-      </ul>
-      <p>No se solicita ningún otro permiso. Estos datos se usan exclusivamente para publicar el contenido programado, confirmar que quedó publicado y medir su rendimiento dentro de la herramienta.</p>
-    </section>
+<section>
+<h2>What it accesses, and why</h2>
+<ul>
+<li><code>youtube.upload</code>: to upload videos to the operator's channel.</li>
+<li><code>youtube.readonly</code>: to confirm that a video finished processing, and to read its details and counts.</li>
+<li><code>youtube.force-ssl</code>: to declare paid promotion on a video and check that it was saved.</li>
+<li><code>yt-analytics.readonly</code>: to read the audience retention of the operator's own videos.</li>
+</ul>
+<p>Access is given by the owner of each channel, on Google's own screen, after reading what the tool will do on that channel.</p>
+</section>
 
-    <section class="reveal">
-      <h2>2. Qué no hace</h2>
-      <ul>
-        <li>No accede a datos de otros usuarios ni a cuentas de otras personas.</li>
-        <li>No comparte datos con terceros.</li>
-        <li>No vende, alquila ni cede información.</li>
-        <li>No usa los datos para publicidad.</li>
-      </ul>
-    </section>
+<section>
+<h2>What it stores</h2>
+<p>The authorization token of each channel, the list of videos it published there, and their status and statistics. Tokens are
+encrypted at rest (AES-GCM) and the encryption key is kept separately. No Google password is ever seen or stored.</p>
+</section>
 
-    <section class="reveal">
-      <h2>3. Cómo se guardan las credenciales</h2>
-      <ul>
-        <li>Los tokens de acceso se guardan cifrados en reposo (AES-GCM).</li>
-        <li>Nunca se almacenan en texto plano.</li>
-        <li>La clave de cifrado se guarda separada de los datos cifrados.</li>
-        <li>Ni los tokens ni la clave se guardan en ningún repositorio de código.</li>
-      </ul>
-    </section>
+<section>
+<h2>What it does not do</h2>
+<p>It does not access data of other people's accounts. It does not sell, rent or share data with third parties, and it does not use
+it for advertising.</p>
+</section>
 
-    <section class="reveal">
-      <h2>4. Retención y eliminación</h2>
-      <p>Los datos se conservan mientras la herramienta esté en uso.</p>
-      <p>El acceso se puede eliminar en cualquier momento revocando el permiso desde la cuenta de Google, en la <a href="https://security.google.com/settings/security/permissions">página de permisos de seguridad de Google</a>. Una vez revocado, los tokens dejan de funcionar y videoautomat ya no puede acceder a la cuenta.</p>
-    </section>
+<section>
+<h2>How long, and how to delete it</h2>
+<p>Data is kept while the channel stays connected, and the authorization is checked every 30 days. An operator can disconnect a
+channel in the tool, or revoke its access at any time on the
+<a href="https://security.google.com/settings/security/permissions">Google security settings page</a>. After that, the token and the data
+read from that channel are deleted: within 7 days if it was disconnected in the tool, and within 30 days if it was revoked at Google.</p>
+</section>
 
-    <section class="reveal">
-      <h2>5. Servicios de API de YouTube</h2>
-      <p>videoautomat usa los Servicios de API de YouTube. Al usarlo, se aceptan los <a href="https://www.youtube.com/t/terms">Términos del Servicio de YouTube</a>. El tratamiento de datos por parte de Google se rige por la <a href="https://policies.google.com/privacy">Política de Privacidad de Google</a>.</p>
-      <p>El uso de la información recibida de las API de Google cumple con la <a href="https://developers.google.com/terms/api-services-user-data-policy">Política de datos de usuario de los Servicios de API de Google</a>, incluidos los requisitos de Uso Limitado.</p>
-    </section>
+<section>
+<h2>YouTube and Google</h2>
+<p>By using this tool, its operators agree to the <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>. The
+<a href="https://policies.google.com/privacy">Google Privacy Policy</a> applies to the data that Google holds. The use of information
+received from Google APIs follows the
+<a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the
+Limited Use requirements.</p>
+</section>
 
-    <section class="reveal">
-      <h2>6. Cookies</h2>
-      <p>Ni este sitio ni la herramienta usan cookies ni guardan información en los dispositivos de quienes los visitan.</p>
-    </section>
+<section>
+<h2>Cookies</h2>
+<p>This site does not use cookies.</p>
+</section>
 
-    <section class="reveal">
-      <h2>7. Contacto</h2>
-      <p>Para consultas sobre esta política o para pedir la revocación del acceso, escribir a <a href="mailto:fbellino889@gmail.com">fbellino889@gmail.com</a>.</p>
-    </section>
-  </main>
+<section>
+<h2>Contact</h2>
+<p>Questions, or requests to delete data: <a href="mailto:fbellino889@gmail.com">fbellino889@gmail.com</a>.</p>
+</section>
 
-  <footer>
-    <a href="index.html">videoautomat</a> ·
-    <a href="https://www.youtube.com/t/terms">Términos del Servicio de YouTube</a> ·
-    <a href="https://policies.google.com/privacy">Política de Privacidad de Google</a>
-  </footer>
+<footer>
+<a href="index.html">videoautomat</a> ·
+<a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a> ·
+<a href="https://policies.google.com/privacy">Google Privacy Policy</a>
+</footer>
+</main>
 </body>
 </html>
